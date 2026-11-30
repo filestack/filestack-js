@@ -18,7 +18,6 @@
 import { Session } from '../client';
 import { Hosts } from './../../config';
 import { ExtensionsMap } from './extensions';
-import { fileTypeFromBuffer } from 'file-type';
 import isutf8 from 'isutf8';
 
 /**
@@ -105,6 +104,7 @@ export const getMimetype = async (file: Uint8Array | Buffer, name?: string): Pro
   let type;
 
   try {
+    const { fileTypeFromBuffer } = await import(/* webpackMode: "eager" */ 'file-type');
     type = await fileTypeFromBuffer(file as Uint8Array);
   } catch (e) {
     console.warn('An exception occurred while processing the buffer:', e.message);
