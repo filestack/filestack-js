@@ -1,0 +1,46 @@
+name: filestack-js-node-smoke
+
+# Installs the packed package into an empty project on each Node line and loads it
+# the way customers do (scripts/smoke-node.sh). Catches missing runtime dependencies
+# and ESM/CommonJS load errors that the Jest suite can't see.
+on:
+  pull_request:
+  push:
+    branches: [ master, stage, develop, v4.develop ]
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '18.x'
+    - name: Install deps
+      run: npm ci --ignore-scripts
+    - name: Build
+      run: npm run build
+    - name: Pack
+      run: npm pack --ignore-scripts
+    - uses: actions/upload-artifact@v4
+      with:
+        name: filestack-js-tarball
+        path: filestack-js-*.tgz
+
+  smoke:
+    needs: pack
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [ '18.x', '20.x', '22.x', '24.x' ]
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: ${{ matrix.node-version }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: filestack-js-tarball
+    - name: Load the packed package in an empty project
+      run: bash scripts/smoke-node.sh filestack-js-*.tgz
