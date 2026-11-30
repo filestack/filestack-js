@@ -18,8 +18,31 @@
 import { Session } from '../client';
 import { Hosts } from './../../config';
 import { ExtensionsMap } from './extensions';
-import { fileTypeFromBuffer } from 'file-type';
 import isutf8 from 'isutf8';
+
+let fileTypeModule: Promise<typeof import('file-type')> | undefined;
+
+/**
+ * Loads file-type on first use and caches the result.
+ *
+ * file-type is ESM-only. The CommonJS build compiles this import() to require(), which
+ * Node can only run on an ESM package from 20.19 / 22.12. Loading it here (not at the
+ * top of the file) keeps the SDK loadable on older Node, where getMimetype falls back
+ * to the file name. The eager hint keeps file-type inside the browser bundles.
+ */
+const loadFileType = (): Promise<typeof import('file-type')> => {
+  if (!fileTypeModule) {
+    fileTypeModule = import(/* webpackMode: "eager" */ 'file-type');
+    fileTypeModule.catch((e) => {
+      console.warn(
+        `filestack-js: file-type could not be loaded (${e.code || e.message}), so mimetypes are detected from the file name. `
+        + 'Content-based detection needs Node 20.19+ or 22.12+.'
+      );
+    });
+  }
+
+  return fileTypeModule;
+};
 
 /**
  * Resolve cdn url based on handle type
@@ -103,9 +126,16 @@ export const uniqueId = (len: number = 10): string => {
  */
 export const getMimetype = async (file: Uint8Array | Buffer, name?: string): Promise<string> => {
   let type;
+  let fileType: typeof import('file-type') | undefined;
 
   try {
-    type = await fileTypeFromBuffer(file as Uint8Array);
+    fileType = await loadFileType();
+  } catch (e) {
+    // already reported once by loadFileType; fall back to the file name below
+  }
+
+  try {
+    type = fileType ? await fileType.fileTypeFromBuffer(file as Uint8Array) : undefined;
   } catch (e) {
     console.warn('An exception occurred while processing the buffer:', e.message);
   }

@@ -121,6 +121,8 @@ Where ```{LIBRARY_VERSION}``` is currently used library version and ```{FILE_HAS
 const client = require('filestack-js').init('apikey');
 ```
 
+Content-based mimetype detection uses [file-type](https://github.com/sindresorhus/file-type), which is ESM-only and needs Node 20.19+ or 22.12+. On older Node versions the SDK still works, but it detects the mimetype from the file name.
+
 
 ## Module Overview 
 
