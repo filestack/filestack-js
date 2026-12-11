@@ -36,6 +36,17 @@ describe('Picker Params Schema', () => {
 
   const assertFail = res => assert.ok(!res);
 
+  it('should validate googleDrive param', () => {
+    assert.ok(validate({ googleDrive: {} }));
+    assert.ok(validate({ googleDrive: { ui: 'google' } }));
+    assert.ok(validate({ googleDrive: { ui: 'filestack', appId: '123' } }));
+    assert.ok(validate({ googleDriveAppID: '123', googleDrive: { ui: 'filestack' } }));
+    assertFail(validate({ googleDrive: { ui: 'other' } }));
+    assertFail(validate({ googleDrive: { appId: 123 } }));
+    assertFail(validate({ googleDrive: { foo: 'bar' } }));
+    assertFail(validate({ googleDrive: 'filestack' }));
+  });
+
   it('should validate allow manual retry', () => {
     assert.ok(validate({ allowManualRetry: true }));
     assertFail(validate({ allowManualRetry: {} }));
