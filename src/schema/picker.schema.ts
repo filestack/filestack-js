@@ -481,6 +481,19 @@ export const PickerParamsSchema = {
     googleDriveAppID: {
       type: 'string',
     },
+    googleDrive: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        ui: {
+          type: 'string',
+          enum: ['google', 'filestack'],
+        },
+        appId: {
+          type: 'string',
+        },
+      },
+    },
     googleAppOrigin: {
       type: 'string',
     },
