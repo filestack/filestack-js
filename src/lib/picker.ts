@@ -739,14 +739,34 @@ export interface PickerOptions {
   /**
    * Set your own Google Drive Picker App ID. Defaults to Filestack's.
    * This is your Project Number from the Google Cloud console.
+   * @deprecated Use `googleDrive.appId`. If both are set, `googleDrive.appId` wins.
    */
   googleDriveAppID?: string;
+  /**
+   * Google Drive options.
+   */
+  googleDrive?: PickerGoogleDriveOptions;
   /**
    * Sets the origin of picker dialog. The origin should be set to
    * the window.location.protocol + '//' + window.location.host of the top-most page,
    * if your application is running in an iframe.
    */
   googleAppOrigin?: string;
+}
+
+export interface PickerGoogleDriveOptions {
+  /**
+   * Which UI the picker uses to browse Google Drive.
+   * - `google` (default): Google's Drive Picker. Filestack only gets access to the files the user picks (`drive.file` scope).
+   * - `filestack`: Filestack's own file browser. The user is asked for read access to their whole Drive (`drive.readonly` scope).
+   */
+  ui?: 'google' | 'filestack';
+  /**
+   * Your Google Drive Picker App ID (the Project Number from the Google Cloud console),
+   * if you use your own Google OAuth app (custom auth). Defaults to Filestack's.
+   * Only used when `ui` is `google`.
+   */
+  appId?: string;
 }
 
 export interface PickerCropOptions {
