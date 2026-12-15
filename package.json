@@ -56,7 +56,8 @@
     "lodash.clonedeep": "^4.5.0",
     "p-queue": "^6.6.2",
     "spark-md5": "^3.0.2",
-    "ts-node": "^10.9.1"
+    "ts-node": "^10.9.1",
+    "tslib": "^2.5.0"
   },
   "devDependencies": {
     "@aws-sdk/client-s3": "^3.787.0",
@@ -115,7 +116,6 @@
     "stream-browserify": "^3.0.0",
     "stream-http": "^3.2.0",
     "trash-cli": "^5.0.0",
-    "tslib": "^2.5.0",
     "typedoc": "^0.23.25",
     "typescript": "^4.9.5",
     "url": "^0.11.4",
