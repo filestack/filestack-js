@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [4.3.10](https://github.com/filestack/filestack-js/compare/v4.5.9...v4.3.10) (2026-12-15)
+
+
+### Bug Fixes
+
+* **picker:** Updated picker version ([23435ce](https://github.com/filestack/filestack-js/commit/23435cee20280f67dfc439a9ef69d56d7eee7c5d))
+
 ## [4.3.9](https://github.com/filestack/filestack-js/compare/4.3.8...4.3.9) (2026-10-01)
   * **picker:** Updated picker version 4.5.3
 
