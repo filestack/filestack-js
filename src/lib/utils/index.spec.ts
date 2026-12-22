@@ -219,6 +219,59 @@ describe('utils:index', () => {
     });
   });
 
+  describe('getMimetype', () => {
+    // 1x1 PNG: detectable from its content, and not valid UTF-8
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
+
+    // file-type is required lazily inside getMimetype, so each test resets the module
+    // registry and loads a fresh copy of utils for its own file-type mock to apply.
+    const loadUtils = (): typeof import('./index') => require('./index');
+
+    beforeEach(() => {
+      jest.resetModules();
+    });
+
+    afterEach(() => {
+      jest.dontMock('file-type');
+      jest.restoreAllMocks();
+    });
+
+    it('should detect the mimetype from the file content', async () => {
+      const { getMimetype } = loadUtils();
+
+      expect(await getMimetype(png)).toEqual('image/png');
+      expect(await getMimetype(png, 'photo.txt')).toEqual('image/png');
+    });
+
+    it('should not load file-type until getMimetype is called', async () => {
+      const factory = jest.fn(() => jest.requireActual('file-type'));
+      jest.doMock('file-type', factory);
+
+      const { getMimetype } = loadUtils();
+      expect(factory).not.toHaveBeenCalled();
+
+      expect(await getMimetype(png)).toEqual('image/png');
+      expect(factory).toHaveBeenCalledTimes(1);
+    });
+
+    it('should fall back to the file name when file-type cannot be loaded', async () => {
+      // What Node < 20.19 / 22.12 throws when the CommonJS build requires the ESM-only file-type
+      jest.doMock('file-type', () => {
+        const err: any = new Error('require() of ES Module file-type not supported.');
+        err.code = 'ERR_REQUIRE_ESM';
+        throw err;
+      });
+      const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+      const { getMimetype } = loadUtils();
+
+      expect(await getMimetype(png, 'photo.png')).toEqual('image/png');
+      expect(await getMimetype(png)).toEqual('application/octet-stream');
+      expect(await getMimetype(Buffer.from('hello'))).toEqual('text/plain');
+      expect(warn).toHaveBeenCalledWith('An exception occurred while processing the buffer:', 'require() of ES Module file-type not supported.');
+    });
+  });
+
   describe('CleanupCallbacks', () => {
     it('should set callbacks as undefined and return untouched object', () => {
       const testObj = {
